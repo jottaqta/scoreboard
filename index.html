@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placar de presença · JottaQTA</title>
+<meta name="description" content="Quem mais acompanha as lives do JottaQTA. Cada minuto na live vale pontos.">
+<style>
+  :root { color-scheme: dark; --bg:#07070c; --card:#12121b; --card2:#171724; --linha:#272740; --txt:#f4f4fa; --mudo:#9a9ab8;
+    --roxo:#9146ff; --lima:#d7ff2f; --ouro:#f2c94c; --prata:#c9d0de; --bronze:#d9925b; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; min-height:100vh; color:var(--txt); font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    background: radial-gradient(900px 500px at 15% -10%, #2a1760 0%, transparent 60%), radial-gradient(800px 500px at 100% 0%, #16313a 0%, transparent 55%), var(--bg);
+    background-attachment: fixed; }
+  main { max-width:760px; margin:0 auto; padding:40px 18px 56px; }
+
+  .hero { position:relative; margin:-40px -18px 0; height:230px; background:#20212f url(banner.png) center/cover no-repeat; border-bottom:1px solid var(--linha); }
+  .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,7,12,0) 35%,var(--bg) 100%); }
+  .canal { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; margin-top:-62px; text-align:center; }
+  .canal img { width:112px; height:112px; border-radius:50%; object-fit:cover; border:4px solid var(--bg); box-shadow:0 0 0 3px var(--roxo), 0 12px 36px -8px rgba(145,70,255,.7); background:#20212f; }
+  .canal .nome-canal { margin-top:10px; font-size:22px; font-weight:900; letter-spacing:.02em; }
+  .canal .nome-canal span { color:var(--roxo); }
+  header { text-align:center; margin:18px 0 30px; }
+  .selo { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--lima); background:rgba(215,255,47,.08); border:1px solid rgba(215,255,47,.28); padding:6px 12px; border-radius:99px; }
+  .selo i { width:8px; height:8px; border-radius:50%; background:var(--lima); box-shadow:0 0 10px var(--lima); animation:pisca 1.8s infinite; }
+  @keyframes pisca { 50% { opacity:.35; } }
+  h1 { margin:14px 0 6px; font-size:clamp(30px,6vw,46px); line-height:1.05; letter-spacing:-.02em; }
+  h1 span { background:linear-gradient(90deg,var(--roxo),var(--lima)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .regra { margin:0; color:var(--mudo); font-size:15px; }
+
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:24px 0 30px; }
+  .stat { background:var(--card); border:1px solid var(--linha); border-radius:16px; padding:14px 10px; text-align:center; }
+  .stat b { display:block; font-size:clamp(20px,4.6vw,28px); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .stat small { color:var(--mudo); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+
+  .podio { display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:10px; align-items:end; margin-bottom:22px; }
+  .pod { background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--linha); border-radius:18px; padding:16px 8px 14px; text-align:center; position:relative; min-width:0; }
+  .pod .medalha { width:44px; height:44px; margin:-38px auto 6px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:20px; color:#16130a; border:3px solid var(--bg); }
+  .foto { width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,var(--roxo),#3b1d8f); display:grid; place-items:center; font-weight:900; font-size:24px; color:#fff; border:2px solid var(--linha); flex:none; overflow:hidden; }
+  .pod .foto { margin:0 auto 8px; width:68px; height:68px; }
+  .pod.p1 .foto { width:84px; height:84px; border-color:var(--ouro); box-shadow:0 0 22px -4px var(--ouro); }
+  .pod.p2 .foto { border-color:var(--prata); } .pod.p3 .foto { border-color:var(--bronze); }
+  ol.resto .foto { width:42px; height:42px; font-size:17px; position:relative; }
+  .pod .nome { font-weight:800; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 4px; }
+  .pod .pts { margin-top:4px; font-weight:800; color:var(--lima); font-variant-numeric:tabular-nums; }
+  .pod .pts small { color:var(--mudo); font-weight:600; }
+  .pod.p1 { padding-top:26px; padding-bottom:22px; border-color:rgba(242,201,76,.6); box-shadow:0 0 36px -12px var(--ouro); }
+  .pod.p1 .medalha { background:var(--ouro); width:52px; height:52px; margin-top:-52px; font-size:24px; }
+  .pod.p2 .medalha { background:var(--prata); } .pod.p2 { border-color:rgba(201,208,222,.35); }
+  .pod.p3 .medalha { background:var(--bronze); } .pod.p3 { border-color:rgba(217,146,91,.4); }
+  .pod.vago { opacity:.35; }
+
+  h2 { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--mudo); margin:26px 4px 10px; font-weight:800; }
+  ol.resto { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  ol.resto li { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--linha); border-radius:14px; padding:12px 16px; }
+  ol.resto li::before { content:""; position:absolute; inset:0 auto 0 0; width:var(--barra,0%); background:linear-gradient(90deg,rgba(145,70,255,.28),rgba(145,70,255,.04)); }
+  .pos { position:relative; width:30px; text-align:center; font-weight:900; color:var(--mudo); font-variant-numeric:tabular-nums; }
+  ol.resto .nome { position:relative; flex:1; min-width:0; font-weight:700; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ol.resto .pts { position:relative; font-weight:800; color:var(--lima); font-variant-numeric:tabular-nums; }
+  ol.resto .pts small { color:var(--mudo); font-weight:600; margin-left:3px; }
+
+  .vazio { text-align:center; color:var(--mudo); background:var(--card); border:1px dashed var(--linha); border-radius:16px; padding:34px 18px; }
+  .vazio b { display:block; color:var(--txt); font-size:18px; margin-bottom:6px; }
+  .como { margin-top:30px; background:var(--card); border:1px solid var(--linha); border-radius:16px; padding:16px 18px; color:var(--mudo); font-size:14px; line-height:1.55; }
+  .como b { color:var(--txt); }
+  footer { text-align:center; color:var(--mudo); font-size:12.5px; margin-top:22px; }
+  footer a { color:var(--roxo); text-decoration:none; font-weight:700; }
+
+  .entra { animation:entra .5s both cubic-bezier(.2,.8,.2,1); }
+  @keyframes entra { from { opacity:0; transform:translateY(10px); } }
+  @media (max-width:520px) { .pod .nome { font-size:14px; } .podio { gap:6px; } }
+  @media (prefers-reduced-motion:reduce) { .entra, .selo i { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero" role="img" aria-label="Banner do canal JottaQTA"></div>
+  <div class="canal">
+    <img src="canal.png" alt="Foto do canal JottaQTA">
+    <div class="nome-canal">Jotta<span>QTA</span></div>
+  </div>
+  <header>
+    <span class="selo"><i></i>Ranking de presença</span>
+    <h1>Quem mais está <span>na live</span></h1>
+    <p class="regra" id="regra">Cada minuto na live vale pontos.</p>
+  </header>
+
+  <section class="stats" aria-label="Resumo">
+    <div class="stat"><b id="sPart">–</b><small>Pontuando</small></div>
+    <div class="stat"><b id="sMin">–</b><small>Minutos de live</small></div>
+    <div class="stat"><b id="sLider">–</b><small>Líder</small></div>
+  </section>
+
+  <div id="conteudo"></div>
+
+  <section class="como">
+    <b>Como funciona:</b> fique na live e a cada minuto você soma pontos, automaticamente.
+    Não precisa digitar nada: basta estar assistindo e aparecer na lista de presentes do chat.
+  </section>
+  <footer>
+    <div id="hora">Carregando…</div>
+    <div>Canal <a href="https://www.twitch.tv/jottaqta" target="_blank" rel="noopener">twitch.tv/jottaqta</a></div>
+  </footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), nf = n => Number(n).toLocaleString('pt-BR');
+  const demo = new URLSearchParams(location.search).has('demo');
+  const DEMO = { atualizado: new Date().toISOString(), minutos: 412, pontosPorMinuto: 10, top: [
+    ['Fulano', 3980], ['Beltrana', 3720], ['Cicrano', 3410], ['Mariazinha', 2890], ['Joãozinho', 2500], ['Pedrão', 2210],
+    ['Lari', 1870], ['Biel', 1540], ['Naty', 1120], ['Zé', 760]].map(([nome, pontos]) => ({ nome, pontos })) };
+  function foto(u) {
+    const f = el('span', 'foto');
+    const ini = () => { f.replaceChildren(); f.textContent = (u.nome || '?').trim().charAt(0).toUpperCase(); };
+    if (u.foto && /^https:\/\//.test(u.foto)) {
+      const i = document.createElement('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = u.foto;
+      i.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; i.onerror = ini; f.append(i);
+    } else ini();
+    return f;
+  }
+  function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function desenhar(d) {
+    const top = Array.isArray(d.top) ? d.top : [], ppm = Number(d.pontosPorMinuto) || 10;
+    $('regra').textContent = `Cada minuto na live vale ${ppm} pontos.`;
+    $('sPart').textContent = top.length ? nf(top.length) + (top.length >= 10 ? '+' : '') : '0';
+    $('sMin').textContent = nf(d.minutos || 0);
+    $('sLider').textContent = top.length ? top[0].nome : '–';
+    const raiz = $('conteudo'); raiz.replaceChildren();
+    if (!top.length) {
+      const v = el('div', 'vazio entra'); v.append(el('b', '', 'O placar está zerado'), 'Fique na próxima live: o primeiro a pontuar abre o ranking!');
+      raiz.append(v); return;
+    }
+    const podio = el('div', 'podio');
+    [[1, 2], [0, 1], [2, 3]].forEach(([i, pos]) => {
+      const u = top[i], c = el('div', `pod p${pos} entra` + (u ? '' : ' vago'));
+      c.style.animationDelay = (i * 70) + 'ms';
+      c.append(el('div', 'medalha', pos)); if (u) c.append(foto(u)); c.append(el('div', 'nome', u ? u.nome : '—'));
+      const p = el('div', 'pts', u ? nf(u.pontos) : ''); if (u) p.append(' ', el('small', '', 'pts')); c.append(p);
+      podio.append(c);
+    });
+    raiz.append(podio);
+    if (top.length > 3) {
+      raiz.append(el('h2', '', 'Do 4º em diante'));
+      const max = top[0].pontos || 1, ol = el('ol', 'resto');
+      top.slice(3).forEach((u, k) => {
+        const li = el('li', 'entra'); li.style.setProperty('--barra', Math.max(4, Math.round(u.pontos / max * 100)) + '%'); li.style.animationDelay = (k * 40 + 200) + 'ms';
+        const p = el('span', 'pts', nf(u.pontos)); p.append(el('small', '', 'pts'));
+        li.append(el('span', 'pos', k + 4), foto(u), el('span', 'nome', u.nome), p); ol.append(li);
+      });
+      raiz.append(ol);
+    }
+  }
+  async function carregar() {
+    try {
+      const d = demo ? DEMO : await (await fetch('data.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      desenhar(d);
+      $('hora').textContent = d.atualizado ? 'Atualizado em ' + new Date(d.atualizado).toLocaleString('pt-BR') : 'Aguardando a primeira live';
+    } catch { $('hora').textContent = 'Não consegui carregar o placar agora. Tente de novo em instantes.'; }
+  }
+  carregar(); if (!demo) setInterval(carregar, 30000);
+})();
+</script>
+</body>
+</html>
