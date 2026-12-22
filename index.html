@@ -16,6 +16,18 @@
   main { max-width:760px; margin:0 auto; padding:40px 18px 56px; }
 
   .hero { position:relative; margin:-40px -18px 0; height:230px; background:#20212f url(banner.png) center/cover no-repeat; border-bottom:1px solid var(--linha); }
+  .musica { position:absolute; top:14px; right:14px; z-index:3; display:flex; align-items:center; gap:11px; max-width:min(300px,64%); padding:8px 16px 8px 9px; border-radius:99px;
+    background:rgba(12,12,20,.8); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.14); color:#fff; box-shadow:0 8px 24px -10px rgba(0,0,0,.7); }
+  .musica[hidden] { display:none; }
+  .disco { position:relative; width:38px; height:38px; flex:none; border-radius:50%; animation:gira 3s linear infinite;
+    background:radial-gradient(circle at center,#d7ff2f 0 7%,#111 8% 11%,transparent 12%), repeating-radial-gradient(circle at center,#1b1b24 0 2px,#101017 2px 4px);
+    box-shadow:0 0 0 2px #2c2c3a, 0 4px 12px -2px rgba(0,0,0,.8); }
+  .disco::after { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 20deg,transparent 0 20%,rgba(255,255,255,.22) 25%,transparent 32% 70%,rgba(145,70,255,.35) 76%,transparent 82%); }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  .musica .txt { min-width:0; line-height:1.2; }
+  .musica small { display:block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#d7ff2f; font-weight:800; }
+  .musica b { display:block; font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (prefers-reduced-motion:reduce) { .disco { animation:none; } }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,7,12,0) 35%,var(--bg) 100%); }
   .canal { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; margin-top:-62px; text-align:center; }
   .canal img { width:112px; height:112px; border-radius:50%; object-fit:cover; border:4px solid var(--bg); box-shadow:0 0 0 3px var(--roxo), 0 12px 36px -8px rgba(145,70,255,.7); background:#20212f; }
@@ -76,7 +88,9 @@
 </head>
 <body>
 <main>
-  <div class="hero" role="img" aria-label="Banner do canal JottaQTA"></div>
+  <div class="hero" role="img" aria-label="Banner do canal JottaQTA">
+    <div class="musica" id="musica" hidden><span class="disco" aria-hidden="true"></span><span class="txt"><small>Tocando agora</small><b id="musicaTitulo"></b></span></div>
+  </div>
   <div class="canal">
     <img src="canal.png" alt="Foto do canal JottaQTA">
     <div class="nome-canal">Jotta<span>QTA</span></div>
@@ -108,7 +122,7 @@
 (() => {
   const $ = id => document.getElementById(id), nf = n => Number(n).toLocaleString('pt-BR');
   const demo = new URLSearchParams(location.search).has('demo');
-  const DEMO = { atualizado: new Date().toISOString(), minutos: 412, pontosPorMinuto: 10, top: [
+  const DEMO = { musica: { titulo: 'Mas Existe Um Lugar Onde Encontro Paz', artista: 'Gutti e Gemão' }, atualizado: new Date().toISOString(), minutos: 412, pontosPorMinuto: 10, top: [
     ['Fulano', 3980], ['Beltrana', 3720], ['Cicrano', 3410], ['Mariazinha', 2890], ['Joãozinho', 2500], ['Pedrão', 2210],
     ['Lari', 1870], ['Biel', 1540], ['Naty', 1120], ['Zé', 760]].map(([nome, pontos]) => ({ nome, pontos })) };
   function foto(u) {
@@ -157,6 +171,9 @@
     try {
       const d = demo ? DEMO : await (await fetch('data.json?t=' + Date.now(), { cache: 'no-store' })).json();
       desenhar(d);
+      const mu = d.musica && d.musica.titulo ? d.musica : null;
+      $('musica').hidden = !mu;
+      if (mu) { $('musicaTitulo').textContent = mu.titulo; $('musica').title = (mu.artista ? mu.artista + ' · ' : '') + mu.titulo; }
       $('hora').textContent = d.atualizado ? 'Atualizado em ' + new Date(d.atualizado).toLocaleString('pt-BR') : 'Aguardando a primeira live';
     } catch { $('hora').textContent = 'Não consegui carregar o placar agora. Tente de novo em instantes.'; }
   }
